@@ -867,7 +867,7 @@
               escapeHtml(review.translation.english) +
               '</div>'
             : review.translation.needed
-              ? '<p style="margin-top:10px">Перевод по формату появится, если модель прочитала документ (лучше JPG/PNG).</p>'
+              ? '<p style="margin-top:10px">Перевод по формату появится, когда модель прочитает документ.</p>'
               : '') +
           '<div class="download-row">' +
           (item.objectUrl
@@ -927,7 +927,7 @@
           '<div class="doc-list">' +
           renderChecklist() +
           '</div>' +
-          '<p class="note"><b>Как это работает:</b> сжатие фото — в браузере; проверка и перевод — через LLM на z.ai. Лучше загружать JPG/PNG. PDF тяжелее 2 МБ сервис пометит.</p>' +
+          '<p class="note"><b>Как это работает:</b> сжатие фото — в браузере; проверка и перевод — через LLM на z.ai. Принимаем JPG, PNG и PDF.</p>' +
           '</section><section class="panel actions"><div>' +
           '<p class="kicker">Шаг 02 — загрузите файл</p>' +
           '<h2>' +
