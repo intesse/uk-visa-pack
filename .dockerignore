@@ -1,0 +1,8 @@
+.env
+.git
+.gitignore
+__pycache__
+*.pyc
+.DS_Store
+БРИФ_UK_Visa_Pack.md
+node_modules

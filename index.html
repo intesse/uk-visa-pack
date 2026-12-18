@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UK Visa Pack — документы для визы в Британию</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root{
+        --ink:#0d1520; --ink2:#162233; --paper:#eef0f2; --stone:#e3e7ec; --panel:#fbfcfd;
+        --line:#c9d1db; --line-dark:#2a3a4f; --muted:#5b6b7d; --muted-on-dark:#a9b7c6;
+        --accent:#d92323; --accent-dark:#b91515; --ok:#177245; --warn:#8a5d00; --fail:#b42318;
+        --ok-bg:#e2f2e8; --warn-bg:#fdf0cf; --fail-bg:#fde4e1; --todo-bg:#e8ecf1;
+        --font:'Manrope',system-ui,sans-serif; --display:'Archivo',var(--font); --mono:ui-monospace,'SF Mono',Menlo,monospace;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; min-height:100%; color:var(--ink); font-family:var(--font);
+        background:
+          radial-gradient(900px 480px at 85% -80px, rgba(217,35,35,.10), transparent 60%),
+          radial-gradient(700px 500px at -10% 40%, rgba(13,21,32,.08), transparent 55%),
+          linear-gradient(180deg,#dfe4ea 0%, var(--paper) 340px, #e8ebef 100%);
+        padding:0 16px 56px;
+      }
+      /* subtle route-map atmosphere, fixed so it never competes with content */
+      body::before{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+        background:
+          repeating-linear-gradient(90deg, rgba(13,21,32,.035) 0 1px, transparent 1px 72px),
+          repeating-linear-gradient(0deg, rgba(13,21,32,.028) 0 1px, transparent 1px 72px);
+        mask-image:linear-gradient(180deg,#000 0%,transparent 55%);
+      }
+      body::after{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.35; mix-blend-mode:multiply;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      button,input{font:inherit}
+      #app{position:relative; z-index:1; width:min(1120px,100%); margin:0 auto}
+
+      /* ---------- masthead strip ---------- */
+      .mast{
+        display:flex; justify-content:space-between; align-items:center; gap:16px;
+        padding:16px 2px 14px; font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+      }
+      .mast b{font-family:var(--display); letter-spacing:.02em; font-size:.85rem}
+      .mast b i{font-style:normal; color:var(--accent)}
+      .mast span{color:var(--muted); text-align:right}
+
+      /* ---------- hero (one job: say what this is + how far you are) ---------- */
+      .hero{
+        position:relative; overflow:hidden; background:var(--ink); color:#f4f7fa;
+        padding:clamp(28px,5vw,52px); border-top:4px solid var(--accent);
+      }
+      .hero::before{ /* diagonal route lines */
+        content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+        background:
+          linear-gradient(115deg, transparent 62%, rgba(255,255,255,.05) 62%, rgba(255,255,255,.05) 63%, transparent 63%),
+          linear-gradient(115deg, transparent 78%, rgba(217,35,35,.16) 78%, rgba(217,35,35,.16) 79%, transparent 79%);
+      }
+      .eyebrow{
+        position:relative; display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;
+        font-family:var(--mono); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted-on-dark); margin:0 0 18px;
+      }
+      .eyebrow::before{content:""; width:28px; height:2px; background:var(--accent)}
+      .brand{
+        position:relative; font-family:var(--display); font-weight:900; letter-spacing:-.035em;
+        font-size:clamp(3.2rem,9.5vw,6.8rem); line-height:.88; margin:0; text-transform:uppercase;
+      }
+      .brand .uk{color:var(--accent)}
+      .brand .dot{color:var(--accent)}
+      .lede{position:relative; margin:20px 0 0; max-width:36rem; color:#d3dce6; font-size:clamp(.98rem,1.6vw,1.08rem); line-height:1.6}
+      .lede strong{color:#fff}
+      .hero-foot{
+        position:relative; display:grid; grid-template-columns:1fr auto; gap:20px 32px; align-items:end;
+        margin-top:34px; padding-top:22px; border-top:1px solid var(--line-dark);
+      }
+      .progress-label{font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted-on-dark); margin:0 0 10px}
+      .progress-row{display:flex; align-items:baseline; gap:12px}
+      .progress-num{font-family:var(--display); font-weight:800; font-size:1.6rem; letter-spacing:-.02em}
+      .progress-note{color:var(--muted-on-dark); font-size:.88rem}
+      .bar{height:6px; background:#26364d; margin-top:12px; overflow:hidden}
+      .bar>span{display:block; height:100%; width:0; background:var(--accent); transition:width .7s cubic-bezier(.22,1,.36,1)}
+      .stamp{
+        font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; text-align:center;
+        border:1.5px solid rgba(244,247,250,.45); color:#e6edf5; padding:10px 12px; line-height:1.7; transform:rotate(2deg); white-space:nowrap;
+      }
+      .stamp b{display:block; color:#fff; font-size:.78rem}
+      /* motion 1: hero entrance */
+      @keyframes rise{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+      .hero .eyebrow,.hero .brand,.hero .lede,.hero .hero-foot{animation:rise .6s cubic-bezier(.22,1,.36,1) both}
+      .hero .brand{animation-delay:.06s}.hero .lede{animation-delay:.13s}.hero .hero-foot{animation-delay:.2s}
+
+      /* ---------- layout ---------- */
+      .layout{display:grid; grid-template-columns:1.02fr .98fr; gap:0; align-items:start; margin-top:22px; background:var(--panel); border:1px solid var(--line); box-shadow:0 18px 44px rgba(13,21,32,.09)}
+      .panel{padding:clamp(20px,3.4vw,32px)}
+      .panel+.panel{border-left:1px solid var(--line)}
+      .kicker{font-family:var(--mono); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin:0 0 10px; font-weight:700}
+      .panel h2{margin:0 0 8px; font-family:var(--display); font-weight:800; font-size:clamp(1.35rem,2.6vw,1.7rem); letter-spacing:-.025em; line-height:1.1}
+      .sub{margin:0 0 20px; color:var(--muted); font-size:.92rem; line-height:1.55}
+
+      /* checklist: a numbered list, not cards */
+      .doc-list{border-top:1px solid var(--line)}
+      .doc{
+        position:relative; display:grid; grid-template-columns:34px 1fr auto; gap:12px; align-items:start;
+        padding:16px 10px 16px 6px; border-bottom:1px solid var(--line); cursor:pointer; outline:none;
+        transition:background .18s ease;
+      }
+      .doc::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--accent); transform:scaleY(0); transform-origin:top; transition:transform .25s cubic-bezier(.22,1,.36,1)}
+      .doc:hover{background:#f1f4f7}
+      .doc:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+      .doc.active{background:#edf1f5}
+      .doc.active::before{transform:scaleY(1)} /* motion 2: selection indicator slides in */
+      .doc-num{font-family:var(--mono); font-size:.78rem; color:var(--muted); padding-top:3px}
+      .doc.active .doc-num{color:var(--accent); font-weight:700}
+      .doc-title{margin:0; font-weight:800; font-size:.99rem; line-height:1.3}
+      .doc-meta{margin:5px 0 0; color:var(--muted); font-size:.86rem; line-height:1.45}
+      .doc-tags{display:grid; gap:6px; justify-items:end; padding-top:2px}
+      /* status stamps: square, restrained — no pill clusters */
+      .pill{display:inline-flex; align-items:center; padding:3px 8px; border-radius:3px; font-family:var(--mono); font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; font-weight:700; white-space:nowrap; border:1px solid transparent}
+      .pill.todo{background:var(--todo-bg); color:var(--muted)}
+      .pill.done{background:var(--ok-bg); color:var(--ok)}
+      .pill.warn{background:var(--warn-bg); color:var(--warn)}
+      .pill.fail{background:var(--fail-bg); color:var(--fail)}
+      .pill.req{background:var(--ink); color:#fff}
+      .note{margin:18px 0 0; padding-top:14px; border-top:1px dashed var(--line); color:var(--muted); font-size:.84rem; line-height:1.55}
+      .note b{color:var(--ink)}
+
+      /* workbench */
+      .actions{position:sticky; top:16px}
+      .drop{
+        border:1.5px dashed #9fb0c3; background:#f2f5f8; padding:26px 20px; text-align:left;
+        transition:border-color .18s ease, background .18s ease;
+      }
+      .drop.drag{border-color:var(--accent); background:#fdf0f0}
+      .drop strong{display:block; font-family:var(--display); font-size:1.05rem; letter-spacing:-.01em; margin-bottom:6px}
+      .drop span{color:var(--muted); font-size:.9rem; line-height:1.5; display:block}
+      .file-btn{
+        display:inline-flex; align-items:center; gap:10px; margin-top:16px; padding:13px 20px; min-height:48px;
+        border:0; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; border-radius:4px;
+        transition:background .18s ease, transform .18s ease;
+      }
+      .file-btn::after{content:"→"; transition:transform .18s ease} /* motion 3a: arrow nudge */
+      .file-btn:hover:not(:disabled){background:var(--accent-dark)}
+      .file-btn:hover:not(:disabled)::after{transform:translateX(4px)}
+      .file-btn:active:not(:disabled){transform:scale(.98)}
+      .file-btn:disabled{opacity:.55; cursor:not-allowed}
+      .hidden-input{display:none}
+      .result{display:grid; gap:0; margin-top:22px}
+      .empty{color:var(--muted); font-size:.94rem; line-height:1.6; border-left:3px solid var(--line); padding:4px 0 4px 14px; margin:0}
+      /* results: ruled sections, not nested cards */
+      @keyframes reveal{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}} /* motion 3b */
+      .card{border-top:2px solid var(--ink); padding:18px 0 20px; animation:reveal .45s cubic-bezier(.22,1,.36,1) both}
+      .card+.card{border-top:1px solid var(--line); animation-delay:.07s}
+      .card h3{margin:0 0 10px; font-family:var(--display); font-size:1rem; letter-spacing:-.01em}
+      .card p,.card li{margin:0; color:var(--muted); font-size:.92rem; line-height:1.55}
+      .card ul{margin:0; padding-left:18px; display:grid; gap:7px}
+      .status-line{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px}
+      .translation{
+        white-space:pre-wrap; font-family:var(--mono); font-size:.8rem; line-height:1.55; color:var(--ink);
+        background:#eef1f4; border-left:3px solid var(--accent); padding:14px; margin-top:12px; overflow-wrap:anywhere;
+      }
+      .download-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+      .download-row a,.secondary{
+        display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:11px 16px;
+        border-radius:4px; text-decoration:none; font-weight:800; font-size:.9rem; cursor:pointer;
+      }
+      .download-row a{background:var(--ink); color:#fff; transition:background .18s ease}
+      .download-row a:hover{background:var(--ink2)}
+      .secondary{border:1px solid var(--ink); background:transparent; color:var(--ink); transition:background .18s ease,color .18s ease}
+      .secondary:hover:not(:disabled){background:var(--ink); color:#fff}
+      .secondary:disabled{opacity:.45; cursor:not-allowed; border-color:var(--line)}
+      .foot{margin-top:18px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+      .assistant{
+        margin-top:18px; background:var(--panel); border:1px solid var(--line);
+        box-shadow:0 18px 44px rgba(13,21,32,.07); padding:clamp(20px,3.4vw,28px);
+      }
+      .assistant-head{display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:14px}
+      .assistant-head h2{margin:0; font-family:var(--display); font-weight:800; font-size:clamp(1.2rem,2.4vw,1.45rem); letter-spacing:-.02em}
+      .assistant-body{color:var(--muted); font-size:.95rem; line-height:1.6; white-space:pre-wrap}
+      .assistant-body strong{color:var(--ink)}
+      .assistant-meta{margin-top:12px; font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+      .advice-list{margin:12px 0 0; padding-left:18px; display:grid; gap:6px; color:var(--muted); font-size:.92rem; line-height:1.5}
+      .ocr-box{
+        margin-top:12px; white-space:pre-wrap; font-family:var(--mono); font-size:.78rem; line-height:1.5;
+        background:#eef1f4; border-left:3px solid var(--ink); padding:12px; max-height:180px; overflow:auto;
+      }
+      .ask-row{display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:16px}
+      .ask-row input{
+        min-height:48px; padding:12px 14px; border:1px solid var(--line); background:#fff;
+        color:var(--ink); border-radius:4px; outline:none;
+      }
+      .ask-row input:focus{border-color:var(--ink)}
+      .ask-row button{
+        min-height:48px; padding:12px 18px; border:0; background:var(--ink); color:#fff;
+        font-weight:800; border-radius:4px; cursor:pointer; white-space:nowrap;
+      }
+      .ask-row button:disabled{opacity:.55; cursor:not-allowed}
+      .chat{margin-top:16px; display:grid; gap:10px; max-height:320px; overflow:auto; padding-right:4px}
+      .bubble{padding:12px 14px; border-radius:4px; font-size:.92rem; line-height:1.55; white-space:pre-wrap}
+      .bubble.user{background:#e8eef5; color:var(--ink); border-left:3px solid var(--ink)}
+      .bubble.bot{background:#f4f1ee; color:var(--muted); border-left:3px solid var(--accent)}
+      .bubble .who{display:block; font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; color:var(--muted)}
+      .rag-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+      .rag-tags span{font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; background:#eef1f4; color:var(--muted); border-radius:3px}
+
+      @media (max-width:860px){
+        body{padding:0 12px 44px}
+        .mast span{display:none}
+        .hero{padding:26px 20px 28px}
+        .hero-foot{grid-template-columns:1fr}
+        .stamp{justify-self:start}
+        .layout{grid-template-columns:1fr; margin-top:16px}
+        .panel+.panel{border-left:0; border-top:1px solid var(--line)}
+        .actions{position:static}
+        .doc{grid-template-columns:28px 1fr; }
+        .doc-tags{grid-column:2; display:flex; flex-wrap:wrap; justify-items:start}
+        .file-btn,.download-row a,.secondary{width:100%}
+        .download-row{flex-direction:column}
+        .ask-row{grid-template-columns:1fr}
+        .ask-row button{width:100%}
+      }
+      @media (prefers-reduced-motion:reduce){
+        *,*::before,*::after{animation:none!important; transition:none!important; scroll-behavior:auto!important}
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      const MAX_BYTES = 2 * 1024 * 1024
+      const DOCUMENTS = [
+        {
+          id: 'passport',
+          title: 'Паспорт',
+          required: true,
+          needsTranslation: false,
+          hint: 'Разворот с фото и данными. Срок действия должен покрывать всю поездку.',
+          accept: 'image/*,.pdf',
+          expected: ['паспорт', 'passport', 'биометрический'],
+        },
+        {
+          id: 'bank',
+          title: 'Выписка по счёту',
+          required: true,
+          needsTranslation: true,
+          hint: 'Обычно 3–6 месяцев. Должно быть видно движение средств и доступ к деньгам.',
+          accept: 'image/*,.pdf',
+          expected: ['выписка', 'счет', 'счёт', 'bank', 'statement'],
+        },
+        {
+          id: 'employment',
+          title: 'Справка с работы',
+          required: true,
+          needsTranslation: true,
+          hint: 'Если вы в найме: должность, стаж, зарплата, контакты работодателя. Если ИП — этот пункт можно закрыть письмом/пояснением о самозанятости, а ниже загрузите блок ИП.',
+          accept: 'image/*,.pdf',
+          expected: ['справка', 'работа', 'employer', 'employment'],
+        },
+        {
+          id: 'ip_registration',
+          title: 'Регистрация ИП',
+          required: false,
+          needsTranslation: true,
+          hint: 'Для ИП: лист записи ЕГРИП / свидетельство ОГРНИП — чтобы показать, что бизнес действующий.',
+          accept: 'image/*,.pdf',
+          expected: ['егрип', 'огрнип', 'ип', 'регистрация', 'свидетельство'],
+        },
+        {
+          id: 'ip_declaration',
+          title: 'Декларация ИП',
+          required: false,
+          needsTranslation: true,
+          hint: 'Для ИП: последняя налоговая декларация (УСН/другой режим) — подтверждает доход и активность бизнеса.',
+          accept: 'image/*,.pdf',
+          expected: ['декларация', 'усн', 'налог', 'declaration', '3-ндфл', 'ндфл'],
+        },
+        {
+          id: 'ip_income',
+          title: 'Доходы ИП / счета клиентам',
+          required: false,
+          needsTranslation: true,
+          hint: 'Для ИП: договоры, счета/акты, выдержка из КУДиР или обороты по расчётному счёту — чтобы связать деньги на выписке с бизнесом.',
+          accept: 'image/*,.pdf',
+          expected: ['кудир', 'счёт', 'счет', 'акт', 'договор', 'invoice', 'оборот'],
+        },
+        {
+          id: 'ties',
+          title: 'Связи с Россией / намерение вернуться',
+          required: false,
+          needsTranslation: true,
+          hint: 'Например: недвижимость, семья, учёба, бизнес. Помогает показать, что вы вернётесь.',
+          accept: 'image/*,.pdf',
+          expected: ['собственность', 'выписка егрн', 'справка', 'учёба', 'учеба'],
+        },
+        {
+          id: 'invitation',
+          title: 'Приглашение / план поездки',
+          required: false,
+          needsTranslation: true,
+          hint: 'Письмо от принимающей стороны или краткий itinerary: даты, цель, где живёте.',
+          accept: 'image/*,.pdf',
+          expected: ['приглашение', 'invitation', 'itinerary', 'бронь'],
+        },
+        {
+          id: 'accommodation',
+          title: 'Жильё в UK',
+          required: false,
+          needsTranslation: false,
+          hint: 'Бронь отеля, письмо хозяина или адрес, где остановитесь.',
+          accept: 'image/*,.pdf',
+          expected: ['hotel', 'отель', 'airbnb', 'address', 'адрес'],
+        },
+      ]
+
+      const state = {
+        activeId: DOCUMENTS[0].id,
+        items: Object.fromEntries(
+          DOCUMENTS.map((doc) => [doc.id, { status: 'todo', file: null, review: null, objectUrl: null }]),
+        ),
+        busy: false,
+        llmBusy: false,
+        apiOnline: null,
+        packAssistant: {
+          text: 'Загрузите документы — LLM-помощник скажет, что уже есть, чего не хватает, и что улучшить перед подачей.',
+          advice: [],
+          meta: 'ожидание загрузки',
+        },
+        askDraft: '',
+        chat: [],
+      }
+
+      const app = document.querySelector('#app')
+
+      function packSnapshot(forceDoneId) {
+        return DOCUMENTS.map((d) => ({
+          id: d.id,
+          title: d.title,
+          required: d.required,
+          needsTranslation: d.needsTranslation,
+          state:
+            d.id === forceDoneId || state.items[d.id].status === 'done' || state.items[d.id].status === 'warn'
+              ? 'done'
+              : state.items[d.id].status === 'fail'
+                ? 'fail'
+                : 'todo',
+        }))
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch('/api/health')
+          const data = await res.json()
+          state.apiOnline = !!(data && data.ok && data.hasKey)
+          return state.apiOnline
+        } catch (_) {
+          state.apiOnline = false
+          return false
+        }
+      }
+
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(String(reader.result || ''))
+          reader.onerror = () => reject(new Error('Не удалось прочитать файл'))
+          reader.readAsDataURL(file)
+        })
+      }
+
+      async function maybeShrinkDataUrl(file) {
+        if (!isImageFile(file)) return ''
+        // для vision ужимаем превью, чтобы не раздувать запрос
+        const bitmap = await createImageBitmap(file)
+        const maxSide = 1600
+        let width = bitmap.width
+        let height = bitmap.height
+        const scale = Math.min(1, maxSide / Math.max(width, height))
+        width = Math.max(1, Math.round(width * scale))
+        height = Math.max(1, Math.round(height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, width, height)
+        bitmap.close()
+        const blob = await canvasToBlob(canvas, 'image/jpeg', 0.72)
+        return fileToDataUrl(blob)
+      }
+
+      async function requestLlmReview(doc, prepared) {
+        const imageDataUrl = await maybeShrinkDataUrl(prepared.file)
+        const res = await fetch('/api/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            doc,
+            prepared: {
+              fileName: prepared.file.name,
+              finalSize: prepared.finalSize,
+              originalSize: prepared.originalSize,
+              compressed: prepared.compressed,
+              overLimit: prepared.overLimit,
+            },
+            pack: packSnapshot(doc.id),
+            imageDataUrl,
+          }),
+        })
+        const data = await res.json()
+        if (!res.ok || !data.ok) throw new Error((data && data.error) || 'LLM не ответил')
+        return data
+      }
+
+      async function requestPackAdvice() {
+        const res = await fetch('/api/pack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pack: packSnapshot() }),
+        })
+        const data = await res.json()
+        if (!res.ok || !data.ok) throw new Error((data && data.error) || 'LLM не ответил')
+        return data
+      }
+
+      async function requestAsk(question) {
+        const history = state.chat
+          .filter((m) => m.role === 'user' || m.role === 'assistant')
+          .map((m) => ({ role: m.role, content: m.content }))
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question,
+            pack: packSnapshot(),
+            history,
+          }),
+        })
+        const data = await res.json()
+        if (!res.ok || !data.ok) throw new Error((data && data.error) || 'LLM не ответил')
+        return data
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B'
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB'
+      }
+
+      function isImageFile(file) {
+        return file.type.startsWith('image/')
+      }
+
+      function canvasToBlob(canvas, type, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Не удалось сжать изображение'))), type, quality)
+        })
+      }
+
+      async function prepareFile(file) {
+        if (!isImageFile(file)) {
+          return {
+            file,
+            compressed: false,
+            originalSize: file.size,
+            finalSize: file.size,
+            overLimit: file.size > MAX_BYTES,
+          }
+        }
+        if (file.size <= MAX_BYTES) {
+          return {
+            file,
+            compressed: false,
+            originalSize: file.size,
+            finalSize: file.size,
+            overLimit: false,
+          }
+        }
+
+        const bitmap = await createImageBitmap(file)
+        let width = bitmap.width
+        let height = bitmap.height
+        let quality = 0.86
+        let blob = null
+
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.max(1, Math.round(width))
+          canvas.height = Math.max(1, Math.round(height))
+          const ctx = canvas.getContext('2d')
+          ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+          blob = await canvasToBlob(canvas, 'image/jpeg', quality)
+          if (blob.size <= MAX_BYTES) break
+          if (quality > 0.55) quality -= 0.1
+          else {
+            width *= 0.82
+            height *= 0.82
+            quality = Math.max(0.5, quality)
+          }
+        }
+        bitmap.close()
+        const name = file.name.replace(/\.\w+$/, '') + '-ready.jpg'
+        const ready = new File([blob], name, { type: 'image/jpeg', lastModified: Date.now() })
+        return {
+          file: ready,
+          compressed: true,
+          originalSize: file.size,
+          finalSize: ready.size,
+          overLimit: ready.size > MAX_BYTES,
+        }
+      }
+
+      function buildDraftTranslation(doc) {
+        const samples = {
+          bank: {
+            originalNote: 'Черновик перевода выписки (демо). После OCR сюда попадёт распознанный текст.',
+            english:
+              'BANK STATEMENT (draft)\nAccount holder: [Full name]\nPeriod: [DD Month YYYY – DD Month YYYY]\nOpening balance: [amount]\nClosing balance: [amount]\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          employment: {
+            originalNote: 'Черновик перевода справки с работы (демо).',
+            english:
+              'EMPLOYMENT LETTER (draft)\nTo whom it may concern,\nThis is to confirm that [Full name] has been employed as [Position] since [date], with a monthly salary of [amount]. Leave for travel to the UK from [dates] is approved.\nEmployer contact: [phone / email]\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          ip_registration: {
+            originalNote: 'Черновик перевода регистрации ИП (демо).',
+            english:
+              'SOLE TRADER / INDIVIDUAL ENTREPRENEUR REGISTRATION (draft)\nFull name: [Full name]\nOGRNIP / registration number: [number]\nDate of registration: [date]\nStatus: active sole trader (individual entrepreneur) in the Russian Federation.\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          ip_declaration: {
+            originalNote: 'Черновик перевода декларации ИП (демо).',
+            english:
+              'TAX DECLARATION (draft)\nTaxpayer: [Full name], sole trader\nTax period: [year]\nTax regime: [STS / other]\nDeclared income: [amount]\nTax payable: [amount]\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          ip_income: {
+            originalNote: 'Черновик перевода доходов ИП (демо).',
+            english:
+              'PROOF OF BUSINESS INCOME (draft)\nSole trader: [Full name]\nDocument type: [contract / invoice / act / ledger extract]\nPeriod: [dates]\nClient / counterparty: [name]\nAmount received: [amount]\nPurpose: to evidence ongoing self-employment income linked to bank funds.\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          ties: {
+            originalNote: 'Черновик перевода документа о связях с РФ (демо).',
+            english:
+              'PROOF OF TIES (draft)\nDocument confirming [property / family / study / business] in the home country.\nPurpose: to demonstrate intention to leave the UK at the end of the visit.\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+          invitation: {
+            originalNote: 'Черновик перевода приглашения / плана (демо).',
+            english:
+              'VISIT PLAN / INVITATION (draft)\nPurpose of visit: tourism / family / business meetings.\nDates in the UK: [from] – [to]\nAddress in the UK: [address]\nHost / inviting party: [name], contact [phone / email]\nThis is a working draft for the visa pack, not a certified translation.',
+          },
+        }
+        const sample = samples[doc.id] || {
+          originalNote: 'Черновик перевода (демо).',
+          english: 'TRANSLATION DRAFT for “' + doc.title + '”\nReplace with full verified translation before submission.',
+        }
+        return Object.assign({ needed: true }, sample)
+      }
+
+      function reviewUpload(doc, prepared, allStatuses) {
+        const name = prepared.file.name.toLowerCase()
+        const looksRelevant = doc.expected.some((token) => name.includes(token.toLowerCase()))
+        const isPdf = prepared.file.type === 'application/pdf' || name.endsWith('.pdf')
+        let status = 'ok'
+        const comments = []
+
+        if (prepared.overLimit) {
+          status = 'fail'
+          comments.push(
+            'Файл всё ещё ' +
+              formatBytes(prepared.finalSize) +
+              '. Для загрузки обычно нужен вес до 2 МБ. Сожмите PDF отдельно или загрузите фото страниц.',
+          )
+        } else if (prepared.compressed) {
+          comments.push(
+            'Сжали с ' +
+              formatBytes(prepared.originalSize) +
+              ' до ' +
+              formatBytes(prepared.finalSize) +
+              ' — подходит для загрузки.',
+          )
+        }
+
+        if (!looksRelevant && !name.includes(doc.id)) {
+          status = status === 'ok' ? 'warn' : status
+          comments.push(
+            'По имени файла не похоже на «' +
+              doc.title +
+              '». Проверьте, что загружен именно этот документ.',
+          )
+        } else {
+          comments.push('Похоже на «' + doc.title + '»: формат принят, можно готовить к пакету.')
+        }
+
+        if (isPdf && doc.needsTranslation) {
+          comments.push(
+            'Документ не на английском? Добавьте полный перевод с пометкой переводчика (имя, дата, контакты).',
+          )
+        }
+        if (doc.id === 'bank') {
+          comments.push('В выписке должны читаться ФИО, период, остаток и происхождение крупных поступлений.')
+        }
+        if (doc.id === 'passport') {
+          comments.push('Проверьте, что видны все края разворота и срок действия покрывает поездку.')
+        }
+
+        const missingRequired = allStatuses
+          .filter((item) => item.required && item.state !== 'done')
+          .map((item) => item.title)
+
+        return {
+          status,
+          comments,
+          packComment:
+            missingRequired.length === 0
+              ? 'По обязательным пунктам пакет выглядит полным. Дальше — финальная проверка читаемости и переводов.'
+              : 'В пакете ещё не хватает: ' + missingRequired.join(', ') + '.',
+          translation: doc.needsTranslation
+            ? buildDraftTranslation(doc)
+            : {
+                needed: false,
+                originalNote: 'Перевод не обязателен, если документ уже на английском или это паспорт.',
+                english: '',
+              },
+          readyFileName: prepared.file.name,
+          readySize: prepared.finalSize,
+        }
+      }
+
+      function getActiveDoc() {
+        return DOCUMENTS.find((doc) => doc.id === state.activeId)
+      }
+
+      function packStats() {
+        const required = DOCUMENTS.filter((d) => d.required)
+        const doneRequired = required.filter((d) => state.items[d.id].status === 'done').length
+        return { required: required.length, doneRequired }
+      }
+
+      function statusPill(item) {
+        if (item.status === 'done') return '<span class="pill done">загружен</span>'
+        if (item.status === 'warn') return '<span class="pill warn">проверить</span>'
+        if (item.status === 'fail') return '<span class="pill fail">ошибка</span>'
+        return '<span class="pill todo">не загружен</span>'
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+      }
+
+      function renderReview(doc, item) {
+        const review = item.review
+        const tone = review.status === 'ok' ? 'done' : review.status === 'warn' ? 'warn' : 'fail'
+        const label =
+          review.status === 'ok' ? 'похоже верно' : review.status === 'warn' ? 'есть замечания' : 'нужна правка'
+        const source = review.source === 'z.ai' ? 'LLM · z.ai' : 'локальная проверка'
+        const advice = review.advice || []
+        const ocr = review.ocrText || ''
+        return (
+          '<div class="card">' +
+          '<div class="status-line">' +
+          '<span class="pill ' +
+          tone +
+          '">' +
+          label +
+          '</span>' +
+          '<span class="pill todo">' +
+          formatBytes(review.readySize) +
+          '</span>' +
+          '<span class="pill todo">' +
+          source +
+          '</span>' +
+          (item.file ? '<span class="pill todo">' + escapeHtml(item.file.name) + '</span>' : '') +
+          '</div>' +
+          '<h3>Комментарий LLM-помощника</h3>' +
+          '<ul>' +
+          review.comments.map((c) => '<li>' + escapeHtml(c) + '</li>').join('') +
+          '</ul>' +
+          (review.packComment
+            ? '<p style="margin-top:10px"><strong style="color:var(--ink)">Пакет:</strong> ' +
+              escapeHtml(review.packComment) +
+              '</p>'
+            : '') +
+          (advice.length
+            ? '<ul class="advice-list">' +
+              advice.map((a) => '<li>' + escapeHtml(a) + '</li>').join('') +
+              '</ul>'
+            : '') +
+          '</div>' +
+          '<div class="card">' +
+          '<h3>' +
+          (review.translation.needed ? 'Распознанный текст + перевод' : 'Подготовка файла') +
+          '</h3>' +
+          '<p>' +
+          escapeHtml(review.translation.originalNote) +
+          '</p>' +
+          (ocr
+            ? '<div class="ocr-box">' + escapeHtml(ocr) + '</div>'
+            : '') +
+          (review.translation.needed && review.translation.english
+            ? '<div class="translation">' + escapeHtml(review.translation.english) + '</div>'
+            : review.translation.needed
+              ? '<p style="margin-top:10px">Перевод появится, если модель смогла прочитать документ (лучше JPG/PNG, не тяжёлый PDF).</p>'
+              : '') +
+          '<div class="download-row">' +
+          (item.objectUrl
+            ? '<a href="' +
+              item.objectUrl +
+              '" download="' +
+              escapeHtml(review.readyFileName) +
+              '">Скачать готовый файл</a>'
+            : '') +
+          '<button class="secondary" id="copy-translation"' +
+          (review.translation.needed && review.translation.english ? '' : ' disabled') +
+          '>Копировать перевод</button>' +
+          '</div></div>'
+        )
+      }
+
+      function render() {
+        const doc = getActiveDoc()
+        const item = state.items[doc.id]
+        const stats = packStats()
+        const progress = Math.round((stats.doneRequired / stats.required) * 100)
+
+        app.innerHTML =
+          '<div class="mast"><b>UK<i>—</i>VP</b><span>Standard Visitor · подготовьте пакет до подачи</span></div>' +
+          '<header class="hero">' +
+          '<p class="eyebrow">Великобритания · Standard Visitor · RU → EN</p>' +
+          '<h1 class="brand"><span class="uk">UK</span> Visa<br />Pack<span class="dot">.</span></h1>' +
+          '<p class="lede">Соберите документы для визы в Британию <strong>в одном месте</strong>: загрузите файлы по чеклисту, сожмём крупные фото до ~2&nbsp;МБ, покажем замечания и черновик перевода на английский.</p>' +
+          '<div class="hero-foot"><div>' +
+          '<p class="progress-label">Готовность обязательных документов</p>' +
+          '<div class="progress-row"><span class="progress-num">' +
+          stats.doneRequired +
+          ' / ' +
+          stats.required +
+          '</span><span class="progress-note">' +
+          progress +
+          '% — осталось ' +
+          (stats.required - stats.doneRequired) +
+          '</span></div>' +
+          '<div class="bar"><span style="width:' +
+          progress +
+          '%"></span></div></div>' +
+          '<div class="stamp">London · Visitor<b>LLM · z.ai</b>' +
+          (state.apiOnline === false ? 'Сервер выключен' : 'Проверка + перевод') +
+          '</div>' +
+          '</div></header>' +
+          '<div class="layout"><section class="panel">' +
+          '<p class="kicker">Шаг 01 — выберите пункт</p>' +
+          '<h2>Чеклист пакета</h2>' +
+          '<p class="sub">Типичный набор для Standard Visitor. Если вы ИП — дополнительно загрузите регистрацию, декларацию и подтверждение доходов. Home Office не публикует единый обязательный перечень.</p>' +
+          '<div class="doc-list">' +
+          DOCUMENTS.map((d, i) => {
+            const current = state.items[d.id]
+            return (
+              '<article class="doc ' +
+              (d.id === state.activeId ? 'active' : '') +
+              '" data-id="' +
+              d.id +
+              '" tabindex="0" role="button" aria-label="' +
+              escapeHtml(d.title) +
+              '"><span class="doc-num">' +
+              String(i + 1).padStart(2, '0') +
+              '</span><div><p class="doc-title">' +
+              d.title +
+              '</p><p class="doc-meta">' +
+              d.hint +
+              '</p></div><div class="doc-tags">' +
+              (d.required ? '<span class="pill req">нужен</span>' : '<span class="pill todo">по ситуации</span>') +
+              statusPill(current) +
+              '</div></article>'
+            )
+          }).join('') +
+          '</div>' +
+          '<p class="note"><b>Как это работает:</b> сжатие фото — в браузере; проверка и перевод — через LLM на z.ai. Лучше загружать JPG/PNG. PDF тяжелее 2 МБ сервис пометит.</p>' +
+          '</section><section class="panel actions"><div>' +
+          '<p class="kicker">Шаг 02 — загрузите файл</p>' +
+          '<h2>' +
+          doc.title +
+          '</h2><p class="sub">' +
+          doc.hint +
+          (doc.needsTranslation ? ' Для этого пункта LLM подготовит черновик перевода на английский.' : '') +
+          '</p></div>' +
+          '<div class="drop" id="drop-zone"><strong>Загрузить документ</strong>' +
+          '<span>JPG, PNG или PDF. Можно перетащить файл сюда. Крупные фото сожмём сами до ~2 МБ.</span>' +
+          '<div><button class="file-btn" id="pick-file"' +
+          (state.busy ? ' disabled' : '') +
+          '>' +
+          (state.busy ? 'Обрабатываем…' : 'Выбрать файл') +
+          '</button>' +
+          '<input class="hidden-input" id="file-input" type="file" accept="' +
+          doc.accept +
+          '" /></div></div>' +
+          '<div class="result">' +
+          (item.review
+            ? renderReview(doc, item)
+            : '<p class="empty">Выберите файл — LLM-помощник проверит пункт «' +
+              doc.title +
+              '», даст советы и при необходимости черновик перевода.</p>') +
+          '</div></section></div>' +
+          '<section class="assistant">' +
+          '<div class="assistant-head"><div>' +
+          '<p class="kicker">LLM-помощник · RAG</p>' +
+          '<h2>Спросить про визу и пакет</h2></div>' +
+          '<button class="secondary" id="ask-pack"' +
+          (state.llmBusy || state.busy ? ' disabled' : '') +
+          '>' +
+          (state.llmBusy ? 'Думаю…' : 'Обновить советы') +
+          '</button></div>' +
+          '<div class="assistant-body">' +
+          escapeHtml(state.packAssistant.text) +
+          '</div>' +
+          (state.packAssistant.advice && state.packAssistant.advice.length
+            ? '<ul class="advice-list">' +
+              state.packAssistant.advice.map((a) => '<li>' + escapeHtml(a) + '</li>').join('') +
+              '</ul>'
+            : '') +
+          '<div class="ask-row">' +
+          '<input id="ask-input" type="text" maxlength="500" placeholder="Спросите, например: нужен ли перевод выписки?" value="' +
+          escapeHtml(state.askDraft).replaceAll('"', '&quot;') +
+          '" ' +
+          (state.llmBusy || state.busy ? 'disabled' : '') +
+          ' />' +
+          '<button id="ask-send"' +
+          (state.llmBusy || state.busy ? ' disabled' : '') +
+          '>Спросить</button></div>' +
+          (state.chat.length
+            ? '<div class="chat">' +
+              state.chat
+                .map((m) => {
+                  const cls = m.role === 'user' ? 'user' : 'bot'
+                  const who = m.role === 'user' ? 'Вы' : 'Помощник'
+                  const tags =
+                    m.rag && m.rag.length
+                      ? '<div class="rag-tags">' +
+                        m.rag
+                          .map((r) => '<span>RAG · ' + escapeHtml(r.title || r.id || '') + '</span>')
+                          .join('') +
+                        '</div>'
+                      : ''
+                  return (
+                    '<div class="bubble ' +
+                    cls +
+                    '"><span class="who">' +
+                    who +
+                    '</span>' +
+                    escapeHtml(m.content) +
+                    tags +
+                    '</div>'
+                  )
+                })
+                .join('') +
+              '</div>'
+            : '') +
+          '<div class="assistant-meta">' +
+          escapeHtml(state.packAssistant.meta) +
+          '</div></section>' +
+          '<footer class="foot"><span>UK Visa Pack — MVP</span><span>Черновик перевода ≠ заверенный перевод</span></footer>'
+
+        document.querySelectorAll('.doc').forEach((node) => {
+          const select = () => {
+            state.activeId = node.dataset.id
+            render()
+          }
+          node.addEventListener('click', select)
+          node.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              select()
+            }
+          })
+        })
+
+        const pick = document.querySelector('#pick-file')
+        const input = document.querySelector('#file-input')
+        pick.addEventListener('click', () => input.click())
+        input.addEventListener('change', onFileSelected)
+
+        const drop = document.querySelector('#drop-zone')
+        if (drop) {
+          ;['dragenter', 'dragover'].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+              e.preventDefault()
+              drop.classList.add('drag')
+            }),
+          )
+          ;['dragleave', 'drop'].forEach((ev) =>
+            drop.addEventListener(ev, (e) => {
+              e.preventDefault()
+              drop.classList.remove('drag')
+            }),
+          )
+          drop.addEventListener('drop', (e) => {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]
+            if (file) handleFile(file)
+          })
+        }
+
+        const copyBtn = document.querySelector('#copy-translation')
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            const review = state.items[state.activeId].review
+            if (!review || !review.translation.english) return
+            await navigator.clipboard.writeText(review.translation.english)
+            copyBtn.textContent = 'Скопировано'
+            setTimeout(() => {
+              copyBtn.textContent = 'Копировать перевод'
+            }, 1200)
+          })
+        }
+
+        const askPack = document.querySelector('#ask-pack')
+        if (askPack) {
+          askPack.addEventListener('click', refreshPackAssistant)
+        }
+
+        const askInput = document.querySelector('#ask-input')
+        const askSend = document.querySelector('#ask-send')
+        if (askInput) {
+          askInput.addEventListener('input', (e) => {
+            state.askDraft = e.target.value
+          })
+          askInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              sendAsk()
+            }
+          })
+        }
+        if (askSend) askSend.addEventListener('click', sendAsk)
+      }
+
+      async function sendAsk() {
+        const question = (state.askDraft || '').trim()
+        if (!question || state.llmBusy || state.busy) return
+        state.chat.push({ role: 'user', content: question })
+        state.askDraft = ''
+        state.llmBusy = true
+        render()
+        try {
+          const online = state.apiOnline === true || (await checkHealth())
+          if (!online) throw new Error('Запустите server.py — без него LLM недоступен')
+          const data = await requestAsk(question)
+          state.chat.push({
+            role: 'assistant',
+            content: data.answer || 'Пустой ответ',
+            rag: data.rag || [],
+          })
+          state.packAssistant.meta =
+            'z.ai + RAG · ' +
+            (data.model || 'glm') +
+            (data.rag && data.rag.length ? ' · фрагментов: ' + data.rag.length : '')
+        } catch (error) {
+          state.chat.push({
+            role: 'assistant',
+            content: error.message || 'Не удалось ответить',
+            rag: [],
+          })
+          state.packAssistant.meta = 'ошибка LLM'
+        } finally {
+          state.llmBusy = false
+          render()
+          const box = document.querySelector('.chat')
+          if (box) box.scrollTop = box.scrollHeight
+        }
+      }
+
+      async function refreshPackAssistant() {
+        state.llmBusy = true
+        render()
+        try {
+          const online = state.apiOnline === true || (await checkHealth())
+          if (!online) throw new Error('Запустите server.py — без него LLM недоступен')
+          const data = await requestPackAdvice()
+          state.packAssistant = {
+            text: data.assistant || 'Пакет обновлён.',
+            advice: data.advice || [],
+            meta: 'z.ai · ' + (data.model || 'glm'),
+          }
+        } catch (error) {
+          state.packAssistant = {
+            text: error.message || 'Не удалось получить советы',
+            advice: [],
+            meta: 'ошибка LLM',
+          }
+        } finally {
+          state.llmBusy = false
+          render()
+        }
+      }
+
+      async function handleFile(file) {
+        if (!file) return
+        const doc = getActiveDoc()
+        state.busy = true
+        render()
+        try {
+          const prepared = await prepareFile(file)
+          const allStatuses = DOCUMENTS.map((d) => ({
+            id: d.id,
+            title: d.title,
+            required: d.required,
+            state: d.id === doc.id ? 'done' : state.items[d.id].status === 'done' ? 'done' : 'todo',
+          }))
+          let review = reviewUpload(doc, prepared, allStatuses)
+          review.source = 'local'
+
+          const online = state.apiOnline === true || (await checkHealth())
+          if (online) {
+            try {
+              const llm = await requestLlmReview(doc, prepared)
+              review = {
+                ...review,
+                source: 'z.ai',
+                status: llm.status || review.status,
+                comments: llm.comments && llm.comments.length ? llm.comments : review.comments,
+                packComment: llm.packComment || review.packComment,
+                advice: llm.advice || [],
+                ocrText: llm.ocrText || '',
+                translation: {
+                  needed: doc.needsTranslation,
+                  originalNote: (llm.translation && llm.translation.originalNote) || review.translation.originalNote,
+                  english:
+                    (llm.translation && llm.translation.english) ||
+                    review.translation.english ||
+                    '',
+                },
+              }
+              if (llm.assistant) {
+                state.packAssistant = {
+                  text: llm.assistant,
+                  advice: llm.advice || [],
+                  meta: 'z.ai · ' + (llm.model || 'glm') + ' · после загрузки «' + doc.title + '»',
+                }
+              }
+            } catch (llmError) {
+              review.comments = [
+                ...review.comments,
+                'LLM временно не ответил: ' + (llmError.message || 'ошибка') + '. Показана локальная проверка.',
+              ]
+            }
+          } else {
+            review.comments = [
+              ...review.comments,
+              'Сервер LLM не запущен. Откройте проект через python3 server.py — тогда появятся живые советы и перевод.',
+            ]
+          }
+
+          const prev = state.items[doc.id]
+          if (prev.objectUrl) URL.revokeObjectURL(prev.objectUrl)
+          state.items[doc.id] = {
+            status: review.status === 'fail' ? 'fail' : review.status === 'warn' ? 'warn' : 'done',
+            file: prepared.file,
+            review,
+            objectUrl: URL.createObjectURL(prepared.file),
+          }
+        } catch (error) {
+          state.items[doc.id] = {
+            status: 'fail',
+            file: null,
+            objectUrl: null,
+            review: {
+              status: 'fail',
+              source: 'local',
+              comments: [error.message || 'Не удалось обработать файл'],
+              packComment: 'Попробуйте другое фото или PDF.',
+              advice: [],
+              ocrText: '',
+              translation: { needed: false, originalNote: '', english: '' },
+              readyFileName: file.name,
+              readySize: file.size,
+            },
+          }
+        } finally {
+          state.busy = false
+          render()
+        }
+      }
+
+      function onFileSelected(event) {
+        const file = event.target.files && event.target.files[0]
+        return handleFile(file)
+      }
+
+      checkHealth().finally(render)
+      render()
+    </script>
+  </body>
+</html>
