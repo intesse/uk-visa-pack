@@ -3,7 +3,8 @@
 MVP для курса «Вайб-кодинг»: подготовка документов к **UK Standard Visitor** с LLM-помощником и черновиком перевода через **z.ai**.
 
 **Репозиторий:** https://github.com/intesse/uk-visa-pack  
-**Витрина (статика, без LLM):** https://intesse.github.io/uk-visa-pack/
+**Витрина (статика, без LLM):** https://intesse.github.io/uk-visa-pack/  
+**Бриф для сдачи:** [БРИФ_сдачи.md](./БРИФ_сдачи.md)
 
 ## Что умеет
 

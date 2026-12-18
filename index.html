@@ -121,6 +121,23 @@
       .doc-title{margin:0; font-weight:800; font-size:.99rem; line-height:1.3}
       .doc-meta{margin:5px 0 0; color:var(--muted); font-size:.86rem; line-height:1.45}
       .doc-tags{display:grid; gap:6px; justify-items:end; padding-top:2px}
+      .income-block{border-bottom:1px solid var(--line); background:#f7f9fb}
+      .income-head{
+        display:grid; grid-template-columns:34px 1fr auto; gap:12px; align-items:start;
+        padding:16px 10px 12px 6px;
+      }
+      .income-head .doc-title{font-size:1rem}
+      .path-switch{display:flex; flex-wrap:wrap; gap:8px; padding:0 10px 14px 52px}
+      .path-btn{
+        min-height:36px; padding:8px 12px; border:1px solid var(--line); background:#fff; color:var(--ink);
+        font-weight:700; font-size:.84rem; border-radius:4px; cursor:pointer;
+        transition:background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      .path-btn:hover{border-color:var(--ink)}
+      .path-btn.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+      .doc.nested{padding-left:18px; background:#fbfcfd}
+      .doc.nested .doc-num{opacity:.85}
+      .income-hint{margin:0; padding:0 10px 14px 52px; color:var(--muted); font-size:.84rem; line-height:1.45}
       /* status stamps: square, restrained — no pill clusters */
       .pill{display:inline-flex; align-items:center; padding:3px 8px; border-radius:3px; font-family:var(--mono); font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; font-weight:700; white-space:nowrap; border:1px solid transparent}
       .pill.todo{background:var(--todo-bg); color:var(--muted)}
@@ -162,8 +179,13 @@
       .card ul{margin:0; padding-left:18px; display:grid; gap:7px}
       .status-line{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px}
       .translation{
-        white-space:pre-wrap; font-family:var(--mono); font-size:.8rem; line-height:1.55; color:var(--ink);
-        background:#eef1f4; border-left:3px solid var(--accent); padding:14px; margin-top:12px; overflow-wrap:anywhere;
+        white-space:pre-wrap; font-family:var(--mono); font-size:.78rem; line-height:1.5; color:var(--ink);
+        background:#eef1f4; border-left:3px solid var(--accent); padding:14px; margin-top:12px;
+        overflow:auto; max-height:420px; tab-size:4;
+      }
+      .translation-label{
+        margin:14px 0 0; font-family:var(--mono); font-size:.66rem; letter-spacing:.1em;
+        text-transform:uppercase; color:var(--muted);
       }
       .download-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
       .download-row a,.secondary{
@@ -257,35 +279,39 @@
           id: 'employment',
           title: 'Справка с работы',
           required: true,
+          incomePath: 'employed',
           needsTranslation: true,
-          hint: 'Если вы в найме: должность, стаж, зарплата, контакты работодателя. Если ИП — этот пункт можно закрыть письмом/пояснением о самозанятости, а ниже загрузите блок ИП.',
+          hint: 'Для найма: должность, стаж, зарплата, контакты работодателя на бланке.',
           accept: 'image/*,.pdf',
           expected: ['справка', 'работа', 'employer', 'employment'],
         },
         {
           id: 'ip_registration',
           title: 'Регистрация ИП',
-          required: false,
+          required: true,
+          incomePath: 'ip',
           needsTranslation: true,
-          hint: 'Для ИП: лист записи ЕГРИП / свидетельство ОГРНИП — чтобы показать, что бизнес действующий.',
+          hint: 'Лист записи ЕГРИП / свидетельство ОГРНИП — показать, что бизнес действующий.',
           accept: 'image/*,.pdf',
           expected: ['егрип', 'огрнип', 'ип', 'регистрация', 'свидетельство'],
         },
         {
           id: 'ip_declaration',
           title: 'Декларация ИП',
-          required: false,
+          required: true,
+          incomePath: 'ip',
           needsTranslation: true,
-          hint: 'Для ИП: последняя налоговая декларация (УСН/другой режим) — подтверждает доход и активность бизнеса.',
+          hint: 'Последняя налоговая декларация (УСН/другой режим) — доход и активность бизнеса.',
           accept: 'image/*,.pdf',
           expected: ['декларация', 'усн', 'налог', 'declaration', '3-ндфл', 'ндфл'],
         },
         {
           id: 'ip_income',
           title: 'Доходы ИП / счета клиентам',
-          required: false,
+          required: true,
+          incomePath: 'ip',
           needsTranslation: true,
-          hint: 'Для ИП: договоры, счета/акты, выдержка из КУДиР или обороты по расчётному счёту — чтобы связать деньги на выписке с бизнесом.',
+          hint: 'Договоры, счета/акты, КУДиР или обороты по р/с — связать деньги на выписке с бизнесом.',
           accept: 'image/*,.pdf',
           expected: ['кудир', 'счёт', 'счет', 'акт', 'договор', 'invoice', 'оборот'],
         },
@@ -318,8 +344,12 @@
         },
       ]
 
+      const INCOME_DOCS = DOCUMENTS.filter((d) => d.incomePath)
+      const TOP_DOCS = DOCUMENTS.filter((d) => !d.incomePath)
+
       const state = {
         activeId: DOCUMENTS[0].id,
+        incomePath: null, // null | 'employed' | 'ip'
         items: Object.fromEntries(
           DOCUMENTS.map((doc) => [doc.id, { status: 'todo', file: null, review: null, objectUrl: null }]),
         ),
@@ -327,7 +357,7 @@
         llmBusy: false,
         apiOnline: null,
         packAssistant: {
-          text: 'Загрузите документы — LLM-помощник скажет, что уже есть, чего не хватает, и что улучшить перед подачей.',
+          text: 'Выберите в чеклисте способ подтверждения дохода (работа или ИП), загрузите документы — помощник скажет, чего не хватает.',
           advice: [],
           meta: 'ожидание загрузки',
         },
@@ -337,12 +367,49 @@
 
       const app = document.querySelector('#app')
 
+      function isDocVisible(doc) {
+        if (!doc.incomePath) return true
+        return state.incomePath === doc.incomePath
+      }
+
+      function isDocRequired(doc) {
+        if (doc.incomePath) return state.incomePath === doc.incomePath
+        return !!doc.required
+      }
+
+      function visibleDocuments() {
+        return DOCUMENTS.filter(isDocVisible)
+      }
+
+      function incomeGroupStatus() {
+        if (!state.incomePath) return 'todo'
+        const kids = INCOME_DOCS.filter((d) => d.incomePath === state.incomePath)
+        if (kids.some((d) => state.items[d.id].status === 'fail')) return 'fail'
+        if (kids.some((d) => state.items[d.id].status === 'warn')) return 'warn'
+        if (kids.every((d) => state.items[d.id].status === 'done')) return 'done'
+        if (kids.some((d) => state.items[d.id].status === 'done' || state.items[d.id].status === 'warn'))
+          return 'warn'
+        return 'todo'
+      }
+
+      function setIncomePath(path) {
+        if (state.incomePath === path) return
+        state.incomePath = path
+        const active = getActiveDoc()
+        if (!active || !isDocVisible(active)) {
+          const first = INCOME_DOCS.find((d) => d.incomePath === path)
+          if (first) state.activeId = first.id
+        }
+        render()
+      }
+
       function packSnapshot(forceDoneId) {
-        return DOCUMENTS.map((d) => ({
+        return visibleDocuments().map((d) => ({
           id: d.id,
           title: d.title,
-          required: d.required,
+          required: isDocRequired(d),
           needsTranslation: d.needsTranslation,
+          incomePath: state.incomePath,
           state:
             d.id === forceDoneId || state.items[d.id].status === 'done' || state.items[d.id].status === 'warn'
               ? 'done'
@@ -514,46 +581,66 @@
       }
 
       function buildDraftTranslation(doc) {
+        const layoutNote =
+          'Черновик EN с сохранением структуры (демо). После OCR — поля и строки как в документе.'
         const samples = {
           bank: {
-            originalNote: 'Черновик перевода выписки (демо). После OCR сюда попадёт распознанный текст.',
+            originalNote: layoutNote,
             english:
-              'BANK STATEMENT (draft)\nAccount holder: [Full name]\nPeriod: [DD Month YYYY – DD Month YYYY]\nOpening balance: [amount]\nClosing balance: [amount]\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'BANK STATEMENT\nBank: [Bank name]                    Account: [number]\nAccount holder: [Full name]\nPeriod: [DD Mon YYYY] – [DD Mon YYYY]\n\n' +
+              'Date       | Description              | Debit      | Credit     | Balance\n' +
+              '-----------|--------------------------|------------|------------|----------\n' +
+              '[DD.MM]    | [Operation]              | [amt]      |            | [bal]\n' +
+              '[DD.MM]    | [Operation]              |            | [amt]      | [bal]\n\n' +
+              'Opening balance: [amount]\nClosing balance: [amount]',
           },
           employment: {
-            originalNote: 'Черновик перевода справки с работы (демо).',
+            originalNote: layoutNote,
             english:
-              'EMPLOYMENT LETTER (draft)\nTo whom it may concern,\nThis is to confirm that [Full name] has been employed as [Position] since [date], with a monthly salary of [amount]. Leave for travel to the UK from [dates] is approved.\nEmployer contact: [phone / email]\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              '[Company letterhead / address]\n\nTo whom it may concern,\n\n' +
+              'Employee: [Full name]\nPosition: [Position]\nEmployed since: [date]\nMonthly salary: [amount]\nLeave for UK travel: [from] – [to] — approved\n\n' +
+              'Employer contact: [phone / email]\n\n______________________\nSignature / stamp',
           },
           ip_registration: {
-            originalNote: 'Черновик перевода регистрации ИП (демо).',
+            originalNote: layoutNote,
             english:
-              'SOLE TRADER / INDIVIDUAL ENTREPRENEUR REGISTRATION (draft)\nFull name: [Full name]\nOGRNIP / registration number: [number]\nDate of registration: [date]\nStatus: active sole trader (individual entrepreneur) in the Russian Federation.\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'SOLE TRADER / INDIVIDUAL ENTREPRENEUR — REGISTRATION EXTRACT\n\n' +
+              'Full name:              [Full name]\nOGRNIP / reg. number:   [number]\nDate of registration:   [date]\nStatus:                 active sole trader (RF)\nRegistered address:     [address]',
           },
           ip_declaration: {
-            originalNote: 'Черновик перевода декларации ИП (демо).',
+            originalNote: layoutNote,
             english:
-              'TAX DECLARATION (draft)\nTaxpayer: [Full name], sole trader\nTax period: [year]\nTax regime: [STS / other]\nDeclared income: [amount]\nTax payable: [amount]\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'TAX DECLARATION\n\nTaxpayer:         [Full name], sole trader\nTax period:       [year]\nTax regime:       [STS / other]\n\nLine / item                    | Amount\n-------------------------------|----------\nDeclared income                | [amount]\nTax payable                    | [amount]',
           },
           ip_income: {
-            originalNote: 'Черновик перевода доходов ИП (демо).',
+            originalNote: layoutNote,
             english:
-              'PROOF OF BUSINESS INCOME (draft)\nSole trader: [Full name]\nDocument type: [contract / invoice / act / ledger extract]\nPeriod: [dates]\nClient / counterparty: [name]\nAmount received: [amount]\nPurpose: to evidence ongoing self-employment income linked to bank funds.\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'PROOF OF BUSINESS INCOME\n\nSole trader:       [Full name]\nDocument type:     [contract / invoice / act / ledger]\nPeriod:            [dates]\nCounterparty:      [name]\nAmount received:   [amount]\n\nPurpose: evidence of ongoing self-employment income linked to bank funds.',
           },
           ties: {
-            originalNote: 'Черновик перевода документа о связях с РФ (демо).',
+            originalNote: layoutNote,
             english:
-              'PROOF OF TIES (draft)\nDocument confirming [property / family / study / business] in the home country.\nPurpose: to demonstrate intention to leave the UK at the end of the visit.\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'PROOF OF TIES (home country)\n\nDocument type:  [property / family / study / business]\nHolder:         [Full name]\nDetails:        [key facts from document]\n\nPurpose: demonstrate intention to leave the UK after the visit.',
           },
           invitation: {
-            originalNote: 'Черновик перевода приглашения / плана (демо).',
+            originalNote: layoutNote,
             english:
-              'VISIT PLAN / INVITATION (draft)\nPurpose of visit: tourism / family / business meetings.\nDates in the UK: [from] – [to]\nAddress in the UK: [address]\nHost / inviting party: [name], contact [phone / email]\nThis is a working draft for the visa pack, not a certified translation.',
+              'TRANSLATION DRAFT — layout preserved (not certified)\n\n' +
+              'VISIT PLAN / INVITATION\n\nPurpose of visit:     tourism / family / business\nDates in the UK:      [from] – [to]\nAddress in the UK:    [address]\nHost / inviting party:[name]\nContact:              [phone / email]',
           },
         }
         const sample = samples[doc.id] || {
-          originalNote: 'Черновик перевода (демо).',
-          english: 'TRANSLATION DRAFT for “' + doc.title + '”\nReplace with full verified translation before submission.',
+          originalNote: layoutNote,
+          english:
+            'TRANSLATION DRAFT — layout preserved (not certified)\n\nDocument: “' +
+            doc.title +
+            '”\n[Section / field layout as in original]\nReplace with verified translation before submission.',
         }
         return Object.assign({ needed: true }, sample)
       }
@@ -608,6 +695,7 @@
         const missingRequired = allStatuses
           .filter((item) => item.required && item.state !== 'done')
           .map((item) => item.title)
+        if (!state.incomePath) missingRequired.unshift('подтверждение дохода (работа или ИП)')
 
         return {
           status,
@@ -633,9 +721,80 @@
       }
 
       function packStats() {
-        const required = DOCUMENTS.filter((d) => d.required)
+        const required = visibleDocuments().filter(isDocRequired)
+        // пока не выбран путь дохода — считаем один незакрытый обязательный слот
+        const pathPenalty = state.incomePath ? 0 : 1
         const doneRequired = required.filter((d) => state.items[d.id].status === 'done').length
-        return { required: required.length, doneRequired }
+        return {
+          required: required.length + pathPenalty,
+          doneRequired,
+        }
+      }
+
+      function renderDocRow(d, num, nested) {
+        const current = state.items[d.id]
+        return (
+          '<article class="doc' +
+          (nested ? ' nested' : '') +
+          (d.id === state.activeId ? ' active' : '') +
+          '" data-id="' +
+          d.id +
+          '" tabindex="0" role="button" aria-label="' +
+          escapeHtml(d.title) +
+          '"><span class="doc-num">' +
+          String(num).padStart(2, '0') +
+          '</span><div><p class="doc-title">' +
+          d.title +
+          '</p><p class="doc-meta">' +
+          d.hint +
+          '</p></div><div class="doc-tags">' +
+          (isDocRequired(d) ? '<span class="pill req">нужен</span>' : '<span class="pill todo">по ситуации</span>') +
+          statusPill(current) +
+          '</div></article>'
+        )
+      }
+
+      function renderChecklist() {
+        let n = 0
+        let html = ''
+        for (const d of TOP_DOCS) {
+          if (d.id === 'ties') {
+            // блок дохода перед «связями»
+            n += 1
+            const incomeNum = n
+            const groupStatus = incomeGroupStatus()
+            html +=
+              '<div class="income-block">' +
+              '<div class="income-head"><span class="doc-num">' +
+              String(incomeNum).padStart(2, '0') +
+              '</span><div><p class="doc-title">Подтверждение дохода</p>' +
+              '<p class="doc-meta">Выберите: справка с работы (найм) или пакет ИП. Для ИП раскроются регистрация, декларация и доходы.</p></div>' +
+              '<div class="doc-tags"><span class="pill req">нужен</span>' +
+              statusPill({ status: groupStatus }) +
+              '</div></div>' +
+              '<div class="path-switch">' +
+              '<button type="button" class="path-btn' +
+              (state.incomePath === 'employed' ? ' on' : '') +
+              '" data-path="employed">Справка с работы</button>' +
+              '<button type="button" class="path-btn' +
+              (state.incomePath === 'ip' ? ' on' : '') +
+              '" data-path="ip">Я ИП</button></div>'
+            if (!state.incomePath) {
+              html +=
+                '<p class="income-hint">Пока не выбран путь — загрузка документов дохода недоступна.</p></div>'
+            } else {
+              const kids = INCOME_DOCS.filter((doc) => doc.incomePath === state.incomePath)
+              kids.forEach((kid) => {
+                n += 1
+                html += renderDocRow(kid, n, true)
+              })
+              html += '</div>'
+            }
+          }
+          n += 1
+          html += renderDocRow(d, n, false)
+        }
+        return html
       }
 
       function statusPill(item) {
@@ -693,18 +852,22 @@
           '</div>' +
           '<div class="card">' +
           '<h3>' +
-          (review.translation.needed ? 'Распознанный текст + перевод' : 'Подготовка файла') +
+          (review.translation.needed ? 'OCR + перевод по формату документа' : 'Подготовка файла') +
           '</h3>' +
           '<p>' +
           escapeHtml(review.translation.originalNote) +
           '</p>' +
           (ocr
-            ? '<div class="ocr-box">' + escapeHtml(ocr) + '</div>'
+            ? '<p class="translation-label">Распознанный текст (структура)</p><div class="ocr-box">' +
+              escapeHtml(ocr) +
+              '</div>'
             : '') +
           (review.translation.needed && review.translation.english
-            ? '<div class="translation">' + escapeHtml(review.translation.english) + '</div>'
+            ? '<p class="translation-label">English · layout draft</p><div class="translation">' +
+              escapeHtml(review.translation.english) +
+              '</div>'
             : review.translation.needed
-              ? '<p style="margin-top:10px">Перевод появится, если модель смогла прочитать документ (лучше JPG/PNG, не тяжёлый PDF).</p>'
+              ? '<p style="margin-top:10px">Перевод по формату появится, если модель прочитала документ (лучше JPG/PNG).</p>'
               : '') +
           '<div class="download-row">' +
           (item.objectUrl
@@ -722,17 +885,23 @@
       }
 
       function render() {
-        const doc = getActiveDoc()
+        let doc = getActiveDoc()
+        if (!doc || !isDocVisible(doc)) {
+          state.activeId = DOCUMENTS[0].id
+          doc = getActiveDoc()
+        }
         const item = state.items[doc.id]
         const stats = packStats()
-        const progress = Math.round((stats.doneRequired / stats.required) * 100)
+        const progress =
+          stats.required === 0 ? 0 : Math.round((stats.doneRequired / stats.required) * 100)
+        const needIncomePick = !state.incomePath && doc.incomePath
 
         app.innerHTML =
           '<div class="mast"><b>UK<i>—</i>VP</b><span>Standard Visitor · подготовьте пакет до подачи</span></div>' +
           '<header class="hero">' +
           '<p class="eyebrow">Великобритания · Standard Visitor · RU → EN</p>' +
           '<h1 class="brand"><span class="uk">UK</span> Visa<br />Pack<span class="dot">.</span></h1>' +
-          '<p class="lede">Соберите документы для визы в Британию <strong>в одном месте</strong>: загрузите файлы по чеклисту, сожмём крупные фото до ~2&nbsp;МБ, покажем замечания и черновик перевода на английский.</p>' +
+          '<p class="lede">Соберите документы для визы в Британию <strong>в одном месте</strong>: загрузите файлы по чеклисту, сожмём крупные фото до ~2&nbsp;МБ, покажем замечания и черновик перевода EN <strong>с сохранением структуры</strong> документа.</p>' +
           '<div class="hero-foot"><div>' +
           '<p class="progress-label">Готовность обязательных документов</p>' +
           '<div class="progress-row"><span class="progress-num">' +
@@ -742,7 +911,7 @@
           '</span><span class="progress-note">' +
           progress +
           '% — осталось ' +
-          (stats.required - stats.doneRequired) +
+          Math.max(0, stats.required - stats.doneRequired) +
           '</span></div>' +
           '<div class="bar"><span style="width:' +
           progress +
@@ -754,29 +923,9 @@
           '<div class="layout"><section class="panel">' +
           '<p class="kicker">Шаг 01 — выберите пункт</p>' +
           '<h2>Чеклист пакета</h2>' +
-          '<p class="sub">Типичный набор для Standard Visitor. Если вы ИП — дополнительно загрузите регистрацию, декларацию и подтверждение доходов. Home Office не публикует единый обязательный перечень.</p>' +
+          '<p class="sub">Типичный набор для Standard Visitor. В «Подтверждение дохода» выберите найм или ИП — для ИП раскроются регистрация, декларация и доходы.</p>' +
           '<div class="doc-list">' +
-          DOCUMENTS.map((d, i) => {
-            const current = state.items[d.id]
-            return (
-              '<article class="doc ' +
-              (d.id === state.activeId ? 'active' : '') +
-              '" data-id="' +
-              d.id +
-              '" tabindex="0" role="button" aria-label="' +
-              escapeHtml(d.title) +
-              '"><span class="doc-num">' +
-              String(i + 1).padStart(2, '0') +
-              '</span><div><p class="doc-title">' +
-              d.title +
-              '</p><p class="doc-meta">' +
-              d.hint +
-              '</p></div><div class="doc-tags">' +
-              (d.required ? '<span class="pill req">нужен</span>' : '<span class="pill todo">по ситуации</span>') +
-              statusPill(current) +
-              '</div></article>'
-            )
-          }).join('') +
+          renderChecklist() +
           '</div>' +
           '<p class="note"><b>Как это работает:</b> сжатие фото — в браузере; проверка и перевод — через LLM на z.ai. Лучше загружать JPG/PNG. PDF тяжелее 2 МБ сервис пометит.</p>' +
           '</section><section class="panel actions"><div>' +
@@ -787,26 +936,29 @@
           doc.hint +
           (doc.needsTranslation ? ' Для этого пункта LLM подготовит черновик перевода на английский.' : '') +
           '</p></div>' +
-          '<div class="drop" id="drop-zone"><strong>Загрузить документ</strong>' +
-          '<span>JPG, PNG или PDF. Можно перетащить файл сюда. Крупные фото сожмём сами до ~2 МБ.</span>' +
-          '<div><button class="file-btn" id="pick-file"' +
-          (state.busy ? ' disabled' : '') +
-          '>' +
-          (state.busy ? 'Обрабатываем…' : 'Выбрать файл') +
-          '</button>' +
-          '<input class="hidden-input" id="file-input" type="file" accept="' +
-          doc.accept +
-          '" /></div></div>' +
-          '<div class="result">' +
-          (item.review
-            ? renderReview(doc, item)
-            : '<p class="empty">Выберите файл — LLM-помощник проверит пункт «' +
-              doc.title +
-              '», даст советы и при необходимости черновик перевода.</p>') +
-          '</div></section></div>' +
+          (needIncomePick
+            ? '<div class="drop"><strong>Сначала выберите путь дохода</strong><span>Слева в блоке «Подтверждение дохода» нажмите «Справка с работы» или «Я ИП».</span></div><div class="result"><p class="empty">После выбора пути здесь появится загрузка файла.</p></div>'
+            : '<div class="drop" id="drop-zone"><strong>Загрузить документ</strong>' +
+              '<span>JPG, PNG или PDF. Можно перетащить файл сюда. Крупные фото сожмём сами до ~2 МБ.</span>' +
+              '<div><button class="file-btn" id="pick-file"' +
+              (state.busy ? ' disabled' : '') +
+              '>' +
+              (state.busy ? 'Обрабатываем…' : 'Выбрать файл') +
+              '</button>' +
+              '<input class="hidden-input" id="file-input" type="file" accept="' +
+              doc.accept +
+              '" /></div></div>' +
+              '<div class="result">' +
+              (item.review
+                ? renderReview(doc, item)
+                : '<p class="empty">Выберите файл — LLM-помощник проверит пункт «' +
+                  doc.title +
+                  '», даст советы и при необходимости черновик перевода.</p>') +
+              '</div>') +
+          '</section></div>' +
           '<section class="assistant">' +
           '<div class="assistant-head"><div>' +
-          '<p class="kicker">LLM-помощник · RAG</p>' +
+          '<p class="kicker">LLM-помощник</p>' +
           '<h2>Спросить про визу и пакет</h2></div>' +
           '<button class="secondary" id="ask-pack"' +
           (state.llmBusy || state.busy ? ' disabled' : '') +
@@ -840,7 +992,7 @@
                     m.rag && m.rag.length
                       ? '<div class="rag-tags">' +
                         m.rag
-                          .map((r) => '<span>RAG · ' + escapeHtml(r.title || r.id || '') + '</span>')
+                          .map((r) => '<span>' + escapeHtml(r.title || r.id || '') + '</span>')
                           .join('') +
                         '</div>'
                       : ''
@@ -877,10 +1029,20 @@
           })
         })
 
+        document.querySelectorAll('.path-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIncomePath(btn.dataset.path)
+          })
+        })
+
         const pick = document.querySelector('#pick-file')
         const input = document.querySelector('#file-input')
-        pick.addEventListener('click', () => input.click())
-        input.addEventListener('change', onFileSelected)
+        if (pick && input) {
+          pick.addEventListener('click', () => input.click())
+          input.addEventListener('change', onFileSelected)
+        }
 
         const drop = document.querySelector('#drop-zone')
         if (drop) {
@@ -1002,12 +1164,7 @@
         render()
         try {
           const prepared = await prepareFile(file)
-          const allStatuses = DOCUMENTS.map((d) => ({
-            id: d.id,
-            title: d.title,
-            required: d.required,
-            state: d.id === doc.id ? 'done' : state.items[d.id].status === 'done' ? 'done' : 'todo',
-          }))
+          const allStatuses = packSnapshot(doc.id)
           let review = reviewUpload(doc, prepared, allStatuses)
           review.source = 'local'
 

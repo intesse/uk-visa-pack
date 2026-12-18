@@ -114,6 +114,39 @@ def extract_text(payload: dict) -> str:
     return str(content or "").strip()
 
 
+def _fix_json_control_chars(blob: str) -> str:
+    """Экранирует сырые \\n/\\r/\\t внутри JSON-строк — GLM часто так ломает parse."""
+    out: list[str] = []
+    in_str = False
+    escape = False
+    for ch in blob:
+        if in_str:
+            if escape:
+                out.append(ch)
+                escape = False
+            elif ch == "\\":
+                out.append(ch)
+                escape = True
+            elif ch == '"':
+                out.append(ch)
+                in_str = False
+            elif ch == "\n":
+                out.append("\\n")
+            elif ch == "\r":
+                out.append("\\r")
+            elif ch == "\t":
+                out.append("\\t")
+            elif ord(ch) < 32:
+                out.append(f"\\u{ord(ch):04x}")
+            else:
+                out.append(ch)
+        else:
+            if ch == '"':
+                in_str = True
+            out.append(ch)
+    return "".join(out)
+
+
 def parse_json_block(text: str) -> dict:
     cleaned = text.strip()
     if cleaned.startswith("```"):
@@ -125,7 +158,11 @@ def parse_json_block(text: str) -> dict:
     end = cleaned.rfind("}")
     if start < 0 or end < 0:
         raise ValueError("Модель не вернула JSON")
-    return json.loads(cleaned[start : end + 1])
+    blob = cleaned[start : end + 1]
+    try:
+        return json.loads(blob)
+    except json.JSONDecodeError:
+        return json.loads(_fix_json_control_chars(blob))
 
 
 REVIEW_SYSTEM = """Ты — LLM-помощник UK Visa Pack для визы UK Standard Visitor.
@@ -136,16 +173,24 @@ REVIEW_SYSTEM = """Ты — LLM-помощник UK Visa Pack для визы UK
   "comments": ["краткий пункт на русском", "..."],
   "packComment": "одна фраза: что уже есть и чего не хватает в пакете",
   "advice": ["практический совет 1", "совет 2"],
-  "ocrText": "распознанный текст документа или пустая строка",
-  "translation": "английский черновик перевода или пустая строка",
+  "ocrText": "распознанный текст с сохранением структуры документа или пустая строка",
+  "translation": "английский черновик перевода С СОХРАНЕНИЕМ ФОРМАТА документа или пустая строка",
   "assistant": "короткий абзац помощи на русском: что загружено, чего нет, что сделать дальше"
 }
 Правила:
 - Не выдавай юридическую гарантию и не обещай одобрение визы.
 - Если видишь документ — оцени, похож ли он на заявленный тип.
-- Если нужен перевод (needsTranslation=true) — дай полный черновик EN по OCR; иначе translation="".
+- Если нужен перевод (needsTranslation=true) — дай полный черновик EN; иначе translation="".
+- ФОРМАТ ПЕРЕВОДА (обязательно, не сплошной абзац):
+  * Сохраняй структуру оригинала: шапка, блоки, подписи полей, строки таблицы, итоги, печати/подписи как пометки.
+  * ocrText и translation — многострочный текст: переносы строк как в документе.
+  * Таблицы передавай построчно, колонки разделяй " | " или выравнивай пробелами (моноширинно).
+  * Подписи полей: "Label: value" на отдельных строках; пустые строки между секциями.
+  * В начале translation добавь одну строку: "TRANSLATION DRAFT — layout preserved (not certified)".
+  * Не схлопывай документ в один абзац и не пересказывай своими словами — переводи содержимое по месту.
 - comments: 2–5 пунктов. advice: 1–3 пункта.
-- Пиши по-деловому, коротко, без эмодзи."""
+- Пиши по-деловому, коротко, без эмодзи.
+- JSON должен быть валидным: переносы строк внутри строк только как \\n, без сырых line-break."""
 
 
 PACK_SYSTEM = """Ты — LLM-помощник UK Visa Pack (Standard Visitor).
@@ -157,15 +202,21 @@ PACK_SYSTEM = """Ты — LLM-помощник UK Visa Pack (Standard Visitor).
   "missingOptional": ["..."],
   "advice": ["совет 1", "совет 2"]
 }
+Пиши для человека: простые формулировки, без жаргона разработчика.
+Запрещено в текстах для пользователя: RAG, JSON, required, needsTranslation, true/false, id полей, «согласно контексту/базе».
 Без эмодзи. Без юридических гарантий."""
 
 ASK_SYSTEM = """Ты — LLM-помощник UK Visa Pack по визе UK Standard Visitor.
-Отвечай по-русски, коротко и по делу (до 2–4 абзацев или короткий список).
-Используй блоки RAG как основной источник фактов. Если в RAG нет ответа — скажи об этом и дай осторожный общий совет.
-Учитывай состояние загруженного пакета пользователя.
+Отвечай по-русски, коротко и по делу (до 2–4 абзацев или короткий нумерованный список).
+Опирайся на справочные заметки ниже как на факты, но НИКОГДА не упоминай их источник:
+запрещены слова и обороты: RAG, «согласно RAG», «согласно контексту», «согласно базе», JSON,
+required, needsTranslation, true/false, id документа, «помечен как обязательный».
+Говори естественно: «обычно помогают выписки за 3–6 месяцев», «этот пункт в вашем чеклисте обязателен», «нужен перевод на английский».
+Учитывай состояние пакета пользователя (что уже загружено / чего нет).
+Если в заметках нет ответа — скажи коротко, что точной нормы нет, и дай осторожный общий совет.
 Не обещай одобрение визы. Не выдавай юридическую гарантию.
-Черновик перевода ИИ ≠ заверенный перевод.
-В конце можешь дать 1–3 конкретных следующих шага."""
+Черновик перевода ИИ не заменяет перевод, который Home Office сможет проверить.
+В конце — 1–3 конкретных шага простым языком."""
 
 
 def load_rag_docs() -> list[dict]:
@@ -214,13 +265,44 @@ def retrieve_rag(question: str, pack: list | None = None, limit: int = 4) -> lis
 
 def format_rag_blocks(chunks: list[dict]) -> str:
     if not chunks:
-        return "RAG: релевантных фрагментов не найдено."
+        return "Справочные заметки: релевантных фрагментов не найдено."
     parts = []
     for i, doc in enumerate(chunks, 1):
-        parts.append(
-            f"[{i}] {doc.get('title')}\n{doc.get('text')}"
-        )
-    return "RAG-контекст:\n" + "\n\n".join(parts)
+        parts.append(f"[{i}] {doc.get('title')}\n{doc.get('text')}")
+    return (
+        "Справочные заметки (для тебя; пользователю источник не называй):\n"
+        + "\n\n".join(parts)
+    )
+
+
+def format_pack_for_llm(pack: list | None) -> str:
+    """Человекочитаемое состояние пакета — без JSON-флагов в ответе модели."""
+    if not pack:
+        return "Пока ничего не загружено."
+    lines = []
+    for item in pack:
+        title = str(item.get("title") or item.get("id") or "документ")
+        required = "обязательный" if item.get("required") else "по ситуации"
+        needs_tr = "нужен перевод" if item.get("needsTranslation") else "перевод не обязателен"
+        state = str(item.get("state") or "todo")
+        state_ru = {
+            "done": "загружен",
+            "warn": "загружен, нужна проверка",
+            "fail": "ошибка загрузки",
+            "todo": "ещё не загружен",
+        }.get(state, state)
+        lines.append(f"- {title}: {state_ru}; {required}; {needs_tr}")
+    path = None
+    for item in pack:
+        if item.get("incomePath"):
+            path = item.get("incomePath")
+            break
+    head = ""
+    if path == "employed":
+        head = "Путь дохода: найм (справка с работы).\n"
+    elif path == "ip":
+        head = "Путь дохода: ИП.\n"
+    return head + "\n".join(lines)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -285,18 +367,25 @@ class Handler(SimpleHTTPRequestHandler):
         pack = data.get("pack") or []
         image_data_url = (data.get("imageDataUrl") or "").strip()
 
+        needs_tr_flag = bool(doc.get("needsTranslation"))
         user_text = (
             "Проверь документ для UK Standard Visitor.\n"
             f"Пункт чеклиста: {doc.get('title')} (id={doc.get('id')})\n"
             f"Обязательный: {bool(doc.get('required'))}\n"
-            f"Нужен перевод: {bool(doc.get('needsTranslation'))}\n"
+            f"Нужен перевод: {needs_tr_flag}\n"
             f"Подсказка пункта: {doc.get('hint')}\n"
             f"Имя файла: {prepared.get('fileName')}\n"
             f"Размер: {prepared.get('finalSize')} байт, сжато: {prepared.get('compressed')}, "
             f"сверх лимита 2МБ: {prepared.get('overLimit')}\n"
             f"Состояние пакета: {json.dumps(pack, ensure_ascii=False)}\n"
-            "Верни JSON по схеме."
         )
+        if needs_tr_flag:
+            user_text += (
+                "Перевод обязателен: в поле translation верни EN с сохранением макета "
+                "(шапка, поля, строки таблицы через | , итоги) — не одним абзацем.\n"
+            )
+        user_text += "Верни JSON по схеме."
+        review_tokens = 2200 if needs_tr_flag else 1400
 
         content: list | str
         model = TEXT_MODEL
@@ -312,6 +401,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "Оцени по имени файла и состоянию пакета; ocrText оставь пустым."
             )
 
+        vision_used = model == VISION_MODEL
+        raw_text = ""
         try:
             raw = call_zhipu(
                 model,
@@ -319,11 +410,17 @@ class Handler(SimpleHTTPRequestHandler):
                     {"role": "system", "content": REVIEW_SYSTEM},
                     {"role": "user", "content": content},
                 ],
-                max_tokens=1600,
+                max_tokens=review_tokens,
             )
-            parsed = parse_json_block(extract_text(raw))
+            raw_text = extract_text(raw)
+            parsed = parse_json_block(raw_text)
         except Exception as first_err:
-            # fallback: text-only model without vision
+            # Если vision уже «увидела» документ, но JSON кривой — не уходим в text-only
+            # без картинки (иначе пустой OCR и фраза «нет изображения»).
+            if vision_used and raw_text:
+                raise RuntimeError(
+                    f"Vision ответила, но JSON не разобран: {first_err}. Фрагмент: {raw_text[:240]}"
+                ) from first_err
             if model != TEXT_MODEL:
                 raw = call_zhipu(
                     TEXT_MODEL,
@@ -335,17 +432,57 @@ class Handler(SimpleHTTPRequestHandler):
                             + f"\nVision model failed: {first_err}. Работай без изображения.",
                         },
                     ],
-                    max_tokens=1200,
+                    max_tokens=review_tokens,
                 )
-                parsed = parse_json_block(extract_text(raw))
+                raw_text = extract_text(raw)
+                parsed = parse_json_block(raw_text)
             else:
                 raise
 
         status = parsed.get("status") if parsed.get("status") in ("ok", "warn", "fail") else "warn"
         comments = [str(x).strip() for x in (parsed.get("comments") or []) if str(x).strip()]
         advice = [str(x).strip() for x in (parsed.get("advice") or []) if str(x).strip()]
-        translation_text = str(parsed.get("translation") or "").strip()
+        translation_raw = parsed.get("translation")
+        if isinstance(translation_raw, dict):
+            translation_text = str(
+                translation_raw.get("english")
+                or translation_raw.get("text")
+                or translation_raw.get("draft")
+                or ""
+            ).strip()
+        else:
+            translation_text = str(translation_raw or "").strip()
+        ocr_text = str(parsed.get("ocrText") or "").strip()
         needs_tr = bool(doc.get("needsTranslation"))
+
+        # Если vision отработала, но перевод пустой — доберём отдельным текстовым шагом по OCR
+        if needs_tr and vision_used and ocr_text and not translation_text:
+            try:
+                tr_raw = call_zhipu(
+                    TEXT_MODEL,
+                    [
+                        {
+                            "role": "system",
+                            "content": (
+                                "Ты переводчик визовых документов RU→EN. "
+                                "Сохрани структуру (поля, строки таблицы через |). "
+                                "Ответь ТОЛЬКО текстом перевода на английском, без JSON и без пояснений. "
+                                "Первая строка: TRANSLATION DRAFT — layout preserved (not certified)"
+                            ),
+                        },
+                        {
+                            "role": "user",
+                            "content": (
+                                f"Тип документа: {doc.get('title')}\n\n"
+                                f"Распознанный текст:\n{ocr_text}"
+                            ),
+                        },
+                    ],
+                    max_tokens=1800,
+                )
+                translation_text = extract_text(tr_raw).strip()
+            except Exception:
+                pass
 
         return {
             "ok": True,
@@ -356,11 +493,12 @@ class Handler(SimpleHTTPRequestHandler):
             "packComment": str(parsed.get("packComment") or "").strip(),
             "advice": advice,
             "assistant": str(parsed.get("assistant") or "").strip(),
-            "ocrText": str(parsed.get("ocrText") or "").strip(),
+            "ocrText": ocr_text,
             "translation": {
                 "needed": needs_tr,
                 "originalNote": (
-                    "Черновик перевода через z.ai (не заверенный перевод)."
+                    "Черновик EN с сохранением структуры документа (шапка, поля, таблица). "
+                    "Не заверенный перевод — макет приблизительный."
                     if needs_tr
                     else "Перевод не обязателен для этого пункта."
                 ),
@@ -383,9 +521,10 @@ class Handler(SimpleHTTPRequestHandler):
                     "role": "user",
                     "content": (
                         format_rag_blocks(chunks)
-                        + "\n\nСостояние пакета документов для UK Standard Visitor:\n"
-                        + json.dumps(pack, ensure_ascii=False)
-                        + "\nСкажи, что загружено, чего нет, и дай советы."
+                        + "\n\nСостояние пакета:\n"
+                        + format_pack_for_llm(pack)
+                        + "\n\nСкажи простым языком, что загружено, чего нет, и дай советы. "
+                        "Не упоминай RAG, JSON и технические поля."
                     ),
                 },
             ],
@@ -425,9 +564,10 @@ class Handler(SimpleHTTPRequestHandler):
                 "content": (
                     format_rag_blocks(chunks)
                     + "\n\nСостояние пакета:\n"
-                    + json.dumps(pack, ensure_ascii=False)
+                    + format_pack_for_llm(pack)
                     + "\n\nВопрос пользователя:\n"
                     + question
+                    + "\n\nОтветь простым языком. Не упоминай RAG, JSON, required, needsTranslation."
                 ),
             }
         )
